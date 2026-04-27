@@ -1,0 +1,19 @@
+{
+  "src/builder/index.tsx": {
+    "file": "assets/builder.js",
+    "isEntry": true,
+    "src": "src/builder/index.tsx"
+  },
+  "src/frontend/index.css": {
+    "file": "assets/index.css",
+    "src": "src/frontend/index.css"
+  },
+  "src/frontend/index.tsx": {
+    "css": [
+      "assets/index.css"
+    ],
+    "file": "assets/frontend.js",
+    "isEntry": true,
+    "src": "src/frontend/index.tsx"
+  }
+}

@@ -1,0 +1,22 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+.wp-composer-wrapper {
+  width: 100%;
+  margin: 0 auto;
+}
+
+.wp-composer-section {
+  padding: 50px 0;
+  width: 100%;
+}
+
+.wp-composer-column {
+  display: inline-block;
+  vertical-align: top;
+}
+
+.wp-composer-heading {
+  margin-bottom: 20px;
+}
