@@ -129,6 +129,18 @@ abstract class Widget_Base {
 			'icon'       => $this->get_icon(),
 			'categories' => $this->get_categories(),
 			'controls'   => $this->get_controls(),
+			'editor'     => [
+				'template' => $this->get_editor_template(),
+				'rules'    => $this->get_editor_rules(),
+			],
 		];
+	}
+
+	protected function get_editor_template() {
+		return '';
+	}
+
+	protected function get_editor_rules() {
+		return [];
 	}
 }

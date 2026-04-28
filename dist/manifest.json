@@ -1,16 +1,23 @@
 {
+  "src/builder/index.css": {
+    "file": "assets/index.css",
+    "src": "src/builder/index.css"
+  },
   "src/builder/index.tsx": {
+    "css": [
+      "assets/index.css"
+    ],
     "file": "assets/builder.js",
     "isEntry": true,
     "src": "src/builder/index.tsx"
   },
   "src/frontend/index.css": {
-    "file": "assets/index.css",
+    "file": "assets/index2.css",
     "src": "src/frontend/index.css"
   },
   "src/frontend/index.tsx": {
     "css": [
-      "assets/index.css"
+      "assets/index2.css"
     ],
     "file": "assets/frontend.js",
     "isEntry": true,

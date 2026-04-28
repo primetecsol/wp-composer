@@ -67,4 +67,14 @@ class Column extends Widget_Base {
 		}
 		echo '</div>';
 	}
+
+	protected function get_editor_template() {
+		return '<div class="wp-composer-column" data-wp-composer-type="column"></div>';
+	}
+
+	protected function get_editor_rules() {
+		return [
+			'droppable' => true,
+		];
+	}
 }

@@ -50,6 +50,16 @@ class Section extends Widget_Base {
 		$this->end_controls_section();
 	}
 
+	protected function get_editor_template() {
+		return '<section class="wp-composer-section" data-wp-composer-type="section"></section>';
+	}
+
+	protected function get_editor_rules() {
+		return [
+			'droppable' => true,
+		];
+	}
+
 	public function render( $settings, $children = [], $renderer = null ) {
 		$style = '';
 		if ( ! empty( $settings['background_color'] ) ) {

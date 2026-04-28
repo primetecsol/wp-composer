@@ -137,4 +137,14 @@ class Row extends Widget_Base {
 		}
 		echo '</div>';
 	}
+
+	protected function get_editor_template() {
+		return '<div class="wp-composer-row" data-wp-composer-type="row"></div>';
+	}
+
+	protected function get_editor_rules() {
+		return [
+			'droppable' => true,
+		];
+	}
 }

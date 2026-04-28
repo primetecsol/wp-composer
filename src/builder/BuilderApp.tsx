@@ -11,6 +11,8 @@ declare global {
       restUrl: string;
       nonce: string;
       postId: number;
+      assetsUrl: string;
+      builderCssUrl: string;
     };
   }
 }

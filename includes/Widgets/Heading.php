@@ -112,4 +112,14 @@ class Heading extends Widget_Base {
 
 		printf( '<%1$s class="wp-composer-heading"%2$s>%3$s</%1$s>', esc_attr( $tag ), $style, esc_html( $title ) );
 	}
+
+	protected function get_editor_template() {
+		return '<h2 class="wp-composer-heading" data-wp-composer-type="heading">Heading</h2>';
+	}
+
+	protected function get_editor_rules() {
+		return [
+			'droppable' => false,
+		];
+	}
 }

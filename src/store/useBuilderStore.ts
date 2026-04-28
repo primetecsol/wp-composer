@@ -7,6 +7,102 @@ interface WidgetData {
   children: WidgetData[];
 }
 
+export const safeJsonParse = (value: string | undefined | null) => {
+  if (!value) return null;
+  try {
+    return JSON.parse(value);
+  } catch {
+    return null;
+  }
+};
+
+export const safeJsonStringify = (value: any) => {
+  try {
+    return JSON.stringify(value ?? {});
+  } catch {
+    return '{}';
+  }
+};
+
+export const applyWidgetSettingsToComponent = (
+  component: any,
+  widgetType: string,
+  settings: Record<string, any>,
+  widgetId?: string
+) => {
+  const existingId = component?.getAttributes?.()?.['data-wp-composer-id'];
+  const idToUse = widgetId || existingId;
+
+  component.addAttributes({
+    'data-wp-composer-type': widgetType,
+    'data-wp-composer-settings': safeJsonStringify(settings),
+    ...(idToUse ? { 'data-wp-composer-id': idToUse } : {}),
+  });
+
+  if (widgetType === 'section') {
+    if (settings.background_color) {
+      component.addStyle({ 'background-color': settings.background_color });
+    } else {
+      component.addStyle({ 'background-color': '' });
+    }
+  }
+
+  if (widgetType === 'row') {
+    const direction = settings.direction ?? 'row';
+    const justify = settings.justify ?? 'flex-start';
+    const align = settings.align ?? 'stretch';
+    const gap = settings.gap ?? 20;
+
+    component.addStyle({
+      display: 'flex',
+      'flex-direction': direction,
+      'justify-content': justify,
+      'align-items': align,
+      gap: `${gap}px`,
+    });
+
+    if (settings.margin) component.addStyle({ margin: settings.margin });
+    if (settings.padding) component.addStyle({ padding: settings.padding });
+
+    const bg = settings.background ?? null;
+    const bgColor = bg?.color;
+    const bgImage = bg?.image;
+    if (bgColor) {
+      component.addStyle({ 'background-color': bgColor });
+    }
+    if (bgImage) {
+      component.addStyle({
+        'background-image': `url(${bgImage})`,
+        'background-size': 'cover',
+        'background-position': 'center',
+      });
+    } else {
+      component.addStyle({ 'background-image': '' });
+    }
+  }
+
+  if (widgetType === 'column') {
+    if (settings.width) component.addStyle({ width: settings.width });
+    if (settings.min_height) component.addStyle({ 'min-height': `${settings.min_height}px` });
+  }
+
+  if (widgetType === 'heading') {
+    if (settings.tag) component.set('tagName', settings.tag);
+    if (typeof settings.title === 'string') component.components(settings.title);
+    if (settings.color) {
+      component.addStyle({ color: settings.color });
+    } else {
+      component.addStyle({ color: '' });
+    }
+  }
+
+  if (widgetType === 'text-editor') {
+    if (typeof settings.content === 'string') {
+      component.components(settings.content);
+    }
+  }
+};
+
 interface BuilderState {
   widgets: WidgetData[];
   config: {
@@ -17,6 +113,7 @@ interface BuilderState {
   previewMode: 'desktop' | 'tablet' | 'mobile';
   history: WidgetData[][];
   historyIndex: number;
+  editor: any | null;
   
   // Actions
   setConfig: (config: any) => void;
@@ -31,6 +128,7 @@ interface BuilderState {
   setPreviewMode: (mode: 'desktop' | 'tablet' | 'mobile') => void;
   undo: () => void;
   redo: () => void;
+  setEditor: (editor: any | null) => void;
 }
 
 export const useBuilderStore = create<BuilderState>((set, get) => ({
@@ -43,6 +141,7 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
   previewMode: 'desktop',
   history: [[]],
   historyIndex: 0,
+  editor: null,
 
   setConfig: (config) => set({ config }),
 
@@ -123,19 +222,32 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
     const { widgets } = get();
     const newWidgets = JSON.parse(JSON.stringify(widgets));
 
-    const findAndUpdate = (items: WidgetData[]): boolean => {
+    const findAndUpdate = (items: WidgetData[]): WidgetData | null => {
       for (const item of items) {
         if (item.id === id) {
           item.settings = { ...item.settings, ...settings };
-          return true;
+          return item;
         }
-        if (item.children && findAndUpdate(item.children)) return true;
+        if (item.children) {
+          const found = findAndUpdate(item.children);
+          if (found) return found;
+        }
       }
-      return false;
+      return null;
     };
 
-    findAndUpdate(newWidgets);
+    const updatedWidget = findAndUpdate(newWidgets as WidgetData[]);
     set({ widgets: newWidgets });
+
+    const editor = get().editor;
+    if (editor && updatedWidget) {
+      const wrapper = editor.DomComponents.getWrapper();
+      const matches = wrapper.find(`[data-wp-composer-id="${id}"]`);
+      const component = matches?.[0];
+      if (component) {
+        applyWidgetSettingsToComponent(component, updatedWidget.type, updatedWidget.settings, id);
+      }
+    }
   },
 
   deleteWidget: (id) => {
@@ -215,4 +327,6 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
       });
     }
   },
+
+  setEditor: (editor) => set({ editor }),
 }));
